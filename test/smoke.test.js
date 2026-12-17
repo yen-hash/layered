@@ -75,6 +75,7 @@ test('trust pages state the real terms', async () => {
   const firm = await (await fetch(`${BASE}/for-designers`)).text();
   assert.match(firm, /first 3 months/);
   assert.match(firm, /hidden unless you take a plan or unlock/);
+  assert.ok(firm.includes('<a href="mailto:layla@layeredsg.com">layla@layeredsg.com</a>'));
   const how = await (await fetch(`${BASE}/how-layered-works`)).text();
   assert.match(how, /after 90 days/);
   assert.match(how, /Featured/);
