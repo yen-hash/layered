@@ -46,6 +46,31 @@ test('the kinds of junk already received are caught', () => {
   ]) assert.equal(s(over).spam, true, `${label}: score ${s(over).score} ${s(over).why}`);
 });
 
+test('money-bait enquiries are held when the pitch is in a Telegraph link or its surrounding text', () => {
+  for (const message of [
+    'Your invitation is ready: https://telegra.ph/Read-the-latest-news-and-earn-8000-in-a-month',
+    'Congratulations! https://telegra.ph/Win-a-25000-New-Years-jackpot',
+    'See this: WWW.TELEGRA.PH/Earn-%C2%A3800-per-week',
+    'Win a cash jackpot at telegra.ph/our-news',
+  ]) {
+    const result = s({ name: 'Sample Enquirer', phone: '07000000000', location: 'United Kingdom', message });
+    assert.equal(result.spam, true, message);
+    assert.match(result.why, /Telegraph money pitch/);
+  }
+});
+
+test('homeowners can still submit international numbers and genuine reference links', () => {
+  for (const message of [
+    'Please quote for a kitchen renovation in Singapore. I’m overseas and can take a call next week.',
+    'Ideas for our condo: https://telegra.ph/Kitchen-reference-images',
+    'https://telegra.ph/Floor-plan',
+    'Here is the listing https://telegra.ph.example/Win-a-new-years-jackpot',
+    'A wish list: https://example.test/?reference=telegra.ph/Floor-plan',
+  ]) {
+    assert.equal(s({ phone: '07000000000', location: 'United Kingdom', message }).spam, false, message);
+  }
+});
+
 const firm = (slug, category, house = 0) => Number(db.prepare("INSERT INTO businesses (slug, company_name, email, password_hash, property_types, category, house_firm, trial_ends_at, notify_email) VALUES (?, ?, ?, 'x', 'HDB', ?, ?, '2030-01-01 00:00:00', 0)").run(slug, slug, `${slug}@t.sg`, category, house).lastInsertRowid);
 const got = (id) => db.prepare('SELECT b.slug FROM lead_matches lm JOIN businesses b ON b.id = lm.business_id WHERE lm.lead_id = ?').all(id).map((r) => r.slug);
 const last = () => db.prepare('SELECT * FROM leads ORDER BY id DESC LIMIT 1').get();
@@ -93,4 +118,48 @@ test('a good enquiry is untouched', async () => {
   assert.equal(last().spam, 0);
   assert.deepEqual(got(last().id), ['carpenters']);
   assert.match(res.loc, /ga_event=lead/);
+});
+
+test('money-bait spam sends no email and genuine enquiries follow Carpenters-first consent rules', async (t) => {
+  const emailSettings = { RESEND_API_KEY: 'mock-key', HOUSE_LEAD_EMAIL: 'enquiry@example.test', EMAIL_FROM: 'layered@example.test' };
+  const saved = Object.fromEntries(Object.keys(emailSettings).map((name) => [name, process.env[name]]));
+  Object.assign(process.env, emailSettings);
+  t.after(() => {
+    for (const [name, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://api.resend.com/emails');
+    sent.push(JSON.parse(options.body));
+    return new Response(null, { status: 200 });
+  });
+  db.prepare('UPDATE businesses SET notify_email = 1').run();
+  const later = new Date(Date.now() + 25 * 3600e3);
+
+  const spam = await submit({ message: 'Read more https://telegra.ph/Win-a-1000-New-Years-jackpot', share_ok: '1' });
+  const held = last();
+  assert.equal(held.spam, 1);
+  assert.match(spam.loc, /^\/\?ok=Thanks/);
+  assert.deepEqual(got(held.id), []);
+  assert.equal(R.releaseDue(db, later), 0);
+  assert.deepEqual(sent, []);
+
+  await submit({ message: 'Hi, I’d like to renovate the kitchen of my HDB flat.' });
+  const privateLead = last();
+  assert.deepEqual(got(privateLead.id), ['carpenters']);
+  assert.equal(R.releaseDue(db, later), 0);
+  assert.deepEqual(sent.map((email) => email.to), ['enquiry@example.test']);
+  assert.match(sent[0].subject, /^New Enquiry \(Layered\)/);
+
+  await submit({ message: 'Can I get an estimate for a bathroom upgrade?', share_ok: '1' });
+  const sharedLead = last();
+  assert.deepEqual(got(sharedLead.id), ['carpenters']);
+  assert.equal(R.releaseDue(db), 0);
+  assert.equal(R.releaseDue(db, later), 1);
+  assert.deepEqual(got(sharedLead.id), ['carpenters', 'rival']);
+  assert.equal(R.releaseDue(db, later), 0);
+  assert.deepEqual(sent.map((email) => email.to), ['enquiry@example.test', 'enquiry@example.test', 'rival@t.sg']);
 });
