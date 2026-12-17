@@ -12,23 +12,52 @@ const contact = () => {
 const PAGES = {
   about: {
     title: 'About Layered: Singapore Renovation Directory',
-    description: 'Layered helps Singapore homeowners compare interior designers, check HDB licence and CaseTrust credentials, and plan a renovation with free guides.',
-    h1: 'About Layered',
-    html: () => `
-    <p>Layered is a directory of Singapore interior designers and renovation firms, with free tools and guides for homeowners. We built it because choosing a designer is a big decision, and the basic facts (who is licensed, what a job should cost, what to put in a contract) are harder to find than they should be.</p>
-    <h2>What you can do here</h2>
-    <ul>
-      <li><a href="/designers">Compare designers</a> by property type, style and budget, and shortlist the ones you like.</li>
-      <li>See each firm's HDB licence and CaseTrust details, and whether our team has checked them.</li>
-      <li>Estimate a budget with the <a href="/tools/renovation-cost-calculator">renovation cost calculator</a>.</li>
-      <li>Read the <a href="/guides/renovation-for-beginners-singapore">beginner's guide</a>, the <a href="/guides/renovation-checklist-singapore">checklist</a> and the <a href="/blog">blog</a>.</li>
-    </ul>
-    <h2>How we work</h2>
-    <p>Homeowners use Layered for free. Firms list their business after we have checked them, and can receive enquiries. Credentials shown on a profile are declared by the firm unless the profile says our team checked them against the official lookups, with the date. Reviews on Layered come from homeowners who were invited to review a real enquiry.</p>
-    <h2>Who owns Layered</h2>
-    <p>Layered and Carpenters 匠 have the same owner. Carpenters receives general interior design enquiries first. See <a href="/how-layered-works">how Layered works</a>.</p>
-    <h2>Get in touch</h2>
-    <p>Questions, corrections or a firm that wants to be listed: ${contact()}.</p>`,
+    description: 'Meet Layla and see how Layered helps Singapore homeowners compare renovation firms, plan a budget and choose who receives their enquiry.',
+    breadcrumb: 'About Layered',
+    h1: 'A clearer start to your renovation',
+    html: (heading) => `
+    <section class="about-hero" aria-labelledby="about-heading">
+      <div class="about-intro">
+        <h1 id="about-heading">${esc(heading)}</h1>
+        <p class="about-lead">Layered helps Singapore homeowners compare renovation firms, plan a budget and prepare a brief before they commit.</p>
+        <a class="btn" href="/designers">Browse interior designers</a>
+      </div>
+      <figure class="about-figure">
+        <div class="about-portrait">
+          <img class="about-portrait-photo" src="/images/layla-portrait.webp" alt="Portrait of Layla smiling in a sunlit apartment" width="960" height="1200" fetchpriority="high">
+          <img class="about-portrait-mark" src="/logo-mark.svg" alt="" aria-hidden="true" width="26" height="26">
+        </div>
+        <figcaption><strong>Layla</strong><span>Layered’s digital website lead</span></figcaption>
+      </figure>
+    </section>
+    <section class="about-tools" aria-labelledby="about-tools-heading">
+      <h2 id="about-tools-heading">Plan at your own pace</h2>
+      <ul class="about-tool-list">
+        <li>
+          <h3><a href="/designers">Compare design firms</a></h3>
+          <p>Browse portfolios by property type and style. Look for a verification mark and date when our team has checked a firm’s HDB licence or CaseTrust details.</p>
+        </li>
+        <li>
+          <h3><a href="/tools/renovation-cost-calculator">Work out a budget</a></h3>
+          <p>Use the free calculator to estimate renovation costs before asking for quotes.</p>
+        </li>
+        <li>
+          <h3><a href="/guides/renovation-for-beginners-singapore">Prepare for your first meeting</a></h3>
+          <p>Use the beginner’s guide and <a href="/guides/renovation-checklist-singapore">renovation checklist</a> to decide what to ask and what to include in your brief.</p>
+        </li>
+      </ul>
+    </section>
+    <section class="about-details" aria-label="How Layered works and how to get in touch">
+      <div>
+        <h2>Who receives your enquiry</h2>
+        <p>Layered and Carpenters 匠 have the same owner. Carpenters receives general interior design enquiries first, and other firms can receive yours only with your consent. If you enquire from a firm’s profile, it goes directly to that firm.</p>
+        <a class="about-text-link" href="/how-layered-works">See how enquiries work</a>
+      </div>
+      <div>
+        <h2>Get in touch</h2>
+        <p>Layla looks after Layered’s guides, firm directory and enquiry experience. <a href="/#get-recommendations">Tell us about your renovation</a> or <a href="/for-designers">see how to list your firm</a>.</p>
+      </div>
+    </section>`,
   },
   privacy: {
     title: 'Privacy Policy for Homeowners and Firms',
@@ -98,11 +127,10 @@ export function infoPageRoute(req, res, ctx, key) {
   const p = PAGES[key];
   if (!p) return false;
   const path = `/${key}`;
-  const body = `<section class="wrap page-head prose">
-    ${breadcrumbNav([{ name: 'Home', path: '/' }, { name: p.h1, path }])}
-    <h1>${esc(p.h1)}</h1>
-    ${p.html()}
-  </section>`;
+  const crumbs = breadcrumbNav([{ name: 'Home', path: '/' }, { name: p.breadcrumb || p.h1, path }]);
+  const body = key === 'about'
+    ? `<article class="wrap about-page">${crumbs}${p.html(p.h1)}</article>`
+    : `<section class="wrap page-head prose">${crumbs}<h1>${esc(p.h1)}</h1>${p.html()}</section>`;
   res.end(layout({ title: p.title, description: p.description, path, site: ctx.site, business: ctx.business, flash: ctx.flash, body }));
   return true;
 }
