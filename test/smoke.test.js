@@ -76,7 +76,7 @@ test('trust pages state the real terms', async () => {
   assert.match(firm, /first 3 months/);
   assert.match(firm, /hidden unless you take a plan or unlock/);
   assert.ok(firm.includes('<a href="mailto:layla@layeredsg.com">layla@layeredsg.com</a>'));
-  assert.ok(firm.includes('<a href="https://wa.me/6565911530">WhatsApp Layla at +65 6591 1530</a>'));
+  assert.ok(firm.includes('<a href="https://wa.me/6569311530">WhatsApp Layla at +65 6931 1530</a>'));
   const how = await (await fetch(`${BASE}/how-layered-works`)).text();
   assert.match(how, /after 90 days/);
   assert.match(how, /Featured/);
