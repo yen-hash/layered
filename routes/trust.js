@@ -2,15 +2,10 @@
 // and how Layered earns). Everything stated here must stay true to the code: credentials are checked by an admin and the
 // mark is voided when the value changes (lib/credentials.js), reviews are invited after an enquiry is won and read before
 // publishing (routes/reviews.js), contact details are masked on the server until a firm has access (lib/leadAccess.js).
-import { esc, layout } from '../lib/render.js';
+import { layout } from '../lib/render.js';
 import { breadcrumbSchema, faqSchema } from '../lib/seo.js';
 import { breadcrumbNav, faqHtml } from '../lib/components.js';
 import { TRIAL_MONTHS, PURGE_DAYS } from '../lib/leadAccess.js';
-
-const contact = () => {
-  const e = process.env.CONTACT_EMAIL || '';
-  return /^[^@\s<>"]+@[^@\s<>"]+$/.test(e) ? `<a href="mailto:${esc(e)}">${esc(e)}</a>` : 'the enquiry form on the <a href="/">home page</a>';
-};
 
 const FIRM_FAQS = [
   { q: 'Is it free to list my firm?', a: `Yes. Creating a profile, adding projects and receiving enquiries costs nothing to start. For the first ${TRIAL_MONTHS} months after you are listed you see the full contact details of every homeowner whose enquiry reaches you.` },
@@ -77,7 +72,7 @@ export async function forDesignersRoute(req, res, ctx) {
     </ol>
 
     <h2>The terms, in plain language</h2>
-    <p>Listing is free. Layered and Carpenters 匠 have the same owner, and Carpenters receives general interior design enquiries first. For the first ${TRIAL_MONTHS} months after you are listed you see the full contact details of every homeowner whose enquiry reaches you. After that, enquiries still arrive with the project details, but the homeowner's name, phone and email are hidden unless you take a plan or unlock an enquiry. Homeowners are told this when they send an enquiry. You can remove your profile at any time. Questions before you sign up: ${contact()}.</p>
+    <p>Listing is free. Layered and Carpenters 匠 have the same owner, and Carpenters receives general interior design enquiries first. For the first ${TRIAL_MONTHS} months after you are listed you see the full contact details of every homeowner whose enquiry reaches you. After that, enquiries still arrive with the project details, but the homeowner's name, phone and email are hidden unless you take a plan or unlock an enquiry. Homeowners are told this when they send an enquiry. You can remove your profile at any time. Questions before you sign up? Email <a href="mailto:layla@layeredsg.com">layla@layeredsg.com</a>.</p>
     <p>Credentials you add are shown as self-declared until we have checked them. We never show a verified mark for something we have not checked. See <a href="/how-layered-works">how Layered works</a> for our rules on credentials, reviews and listing order.</p>`,
   });
 }
