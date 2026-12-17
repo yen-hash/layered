@@ -122,12 +122,47 @@ test('admin verifies a credential and it shows publicly', async () => {
   assert.match(page, /badge-verified/);
 });
 
+test('enquiry pages offer optional WhatsApp replies and keep other-firm sharing separate', async () => {
+  for (const url of ['/', `/designers/flow-studio-${tag}`, '/services/lighting', '/landed']) {
+    const response = await req('GET', url);
+    assert.equal(response.status, 200, url);
+    const html = await response.text();
+    const checkbox = html.match(/<input[^>]+name="whatsapp_ok"[^>]*>/);
+    assert.ok(checkbox, url);
+    assert.doesNotMatch(checkbox[0], /\b(?:checked|required)\b/, url);
+    assert.match(html, /<form[^>]+action="\/leads"/, url);
+    if (url === '/') assert.match(html, /<input[^>]+name="share_ok"/, 'sharing is its own option');
+    else assert.doesNotMatch(html, /name="share_ok"/, url);
+  }
+});
+
+test('a money-bait form submission with WhatsApp selected appears only in the spam queue', async () => {
+  const email = `held-${tag}@flows.test`;
+  const response = await req('POST', '/leads', {
+    body: form({
+      name: 'Fictional Promotion', email, phone: '81234567', property_type: 'HDB',
+      whatsapp_ok: '1', share_ok: '1', message: 'See https://telegra.ph/Win-a-5000-New-Years-jackpot',
+    }),
+    headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-forwarded-for': '203.0.113.11' },
+  });
+  assert.match(loc(response), /^\/\?ok=Thanks/);
+  const queue = await req('GET', '/dashboard/enquiries', { cookie: admin });
+  assert.equal(queue.status, 200);
+  const held = (await queue.text()).split('<tr>').find((row) => row.includes('Fictional Promotion'));
+  assert.match(held, /Telegraph money pitch/);
+  assert.match(held, /Not spam/);
+  assert.doesNotMatch(held, /wa\.me|telegra\.ph/);
+  assert.ok(!(fs.existsSync(LOG) && fs.readFileSync(LOG, 'utf8').includes(email)), 'spam did not generate an email');
+});
+
 test('reviews: enquiry, won, invite, one-time review, moderation, public', async () => {
-  const lead = await post('/leads', '', { name: 'Home Owner', email: homeEmail, property_type: 'HDB', message: 'Need help with a flat.', business: `flow-studio-${tag}` });
+  const lead = await post('/leads', '', { name: 'Home Owner', email: homeEmail, property_type: 'HDB', phone: '81234567', message: 'Need help with a flat.', business: `flow-studio-${tag}` });
   assert.equal(lead.status, 302);
   const leads = await (await req('GET', '/dashboard/leads', { cookie: firm })).text();
   const matchId = /\/dashboard\/leads\/(\d+)"/.exec(leads)[1];
-  assert.equal((await req('GET', `/dashboard/leads/${matchId}`, { cookie: firm })).status, 200);
+  const detail = await req('GET', `/dashboard/leads/${matchId}`, { cookie: firm });
+  assert.equal(detail.status, 200);
+  assert.doesNotMatch(await detail.text(), /https:\/\/wa\.me\//, 'providing a number does not opt in');
   assert.match(loc(await post(`/dashboard/leads/${matchId}/review-invite`, firm, {})), /marked|won/i, 'cannot invite before won');
   await post(`/dashboard/leads/${matchId}/status`, firm, { status: 'won' });
   assert.match(loc(await post(`/dashboard/leads/${matchId}/review-invite`, firm, {})), /emailed/);
@@ -192,18 +227,26 @@ test('masked leads: free plan hides contact details until admin unlocks', async 
   const id = /\/dashboard\/accounts\/(\d+)\/access/.exec(row)[1];
   assert.match(loc(await post(`/dashboard/accounts/${id}/access`, admin, { plan: 'free', trial_ends: '2020-01-01' })), /saved/i);
   const secret = `masked-${tag}@flows.test`;
-  const sent = await post('/leads', '', { name: 'Mask Tester', email: secret, phone: '81234567', property_type: 'HDB', business: `flow-studio-${tag}`, message: `Please WhatsApp 8123 4567 or email ${secret}` });
+  const invalid = await post('/leads', '', { name: 'Invalid Number', email: secret, phone: 'invalid', whatsapp_ok: '1', business: `flow-studio-${tag}` });
+  assert.match(loc(invalid), /Enter a valid Singapore number/);
+  const sent = await post('/leads', '', { name: 'Mask Tester', email: secret, phone: '+65 8123-4567', whatsapp_ok: '1', property_type: 'HDB', business: `flow-studio-${tag}`, message: `Please WhatsApp 8123 4567 or email ${secret}` });
   assert.match(loc(sent), /unlock it/);
   const list = await (await req('GET', '/dashboard/leads', { cookie: firm })).text();
   const matchId = Math.max(...[...list.matchAll(/\/dashboard\/leads\/(\d+)"/g)].map((m) => Number(m[1])));
   const page = await (await req('GET', `/dashboard/leads/${matchId}`, { cookie: firm })).text();
   assert.ok(!page.includes(secret) && !page.includes('81234567') && !page.includes('8123 4567') && !page.includes('Mask Tester'), 'no contact details in the page');
   assert.match(page, /Contact details are hidden/);
+  assert.doesNotMatch(page, /Reply on WhatsApp|wa\.me/);
+  assert.equal((await req('GET', `/dashboard/leads/${matchId}`, { cookie: admin })).status, 404);
   assert.ok(!fs.readFileSync(LOG, 'utf8').includes(secret), 'notification email must not carry the contact details');
   assert.match(loc(await post(`/dashboard/leads/${matchId}/review-invite`, firm, {})), /unlock/i);
   await post(`/dashboard/accounts/${id}/leads/${matchId}/unlock`, admin, {});
   const open = await (await req('GET', `/dashboard/leads/${matchId}`, { cookie: firm })).text();
   assert.ok(open.includes(secret), 'unlocked lead shows the contact details');
+  const draft = new URL(/href="(https:\/\/wa\.me\/[^"]+)"/.exec(open)[1]);
+  assert.equal(draft.pathname, '/6581234567');
+  assert.match(draft.searchParams.get('text'), /Thanks for your enquiry on Layered/);
+  assert.doesNotMatch(draft.searchParams.get('text'), /Mask Tester|81234567|@flows\.test/);
 });
 
 test('admin can delete a duplicate firm; name must match; self-delete refused', async () => {

@@ -155,7 +155,7 @@ if (!businessCols.includes('house_firm')) {
   db.exec("UPDATE businesses SET house_firm = 1 WHERE slug = 'carpenters'");
 }
 // The homeowner's sharing choice and the 24-hour release. Old enquiries count as not ticked.
-for (const [col, ddl] of [['share_ok', 'INTEGER NOT NULL DEFAULT 0'], ['share_ok_at', 'TEXT'], ['release_at', 'TEXT'], ['released_at', 'TEXT'], ['held', 'INTEGER NOT NULL DEFAULT 0']]) {
+for (const [col, ddl] of [['share_ok', 'INTEGER NOT NULL DEFAULT 0'], ['whatsapp_ok', 'INTEGER NOT NULL DEFAULT 0'], ['share_ok_at', 'TEXT'], ['release_at', 'TEXT'], ['released_at', 'TEXT'], ['held', 'INTEGER NOT NULL DEFAULT 0']]) {
   if (!leadCols.includes(col)) db.exec(`ALTER TABLE leads ADD COLUMN ${col} ${ddl}`);
 }
 

@@ -9,6 +9,7 @@ import { isAdmin } from '../lib/admin.js';
 import { leadEmailFor } from '../lib/notify.js';
 import { releaseLead, sharingState } from '../lib/leadRouting.js';
 import { visibleLead, trialEnd } from '../lib/leadAccess.js';
+import { enquiryWhatsAppLink } from '../lib/whatsapp.js';
 import { normaliseGoogleReviewsUrl } from '../lib/googleLink.js';
 import { CASETRUST_OPTIONS, normaliseCaseTrust, normaliseHdbLicence } from '../lib/credentials.js';
 
@@ -363,6 +364,7 @@ export async function leadDetailPage(req, res, ctx, matchId) {
   if (!row) { res.statusCode = 404; res.end(dashLayout('/dashboard/leads', '<p>Lead not found.</p>', ctx)); return; }
 
   const statuses = statusesFor(ctx.business);
+  const whatsapp = enquiryWhatsAppLink(row, ctx.business.company_name);
   const inner = `
     <p><a href="/dashboard/leads">← Back to leads</a></p>
     ${row.masked ? lockedBox() : ''}
@@ -381,6 +383,7 @@ export async function leadDetailPage(req, res, ctx, matchId) {
           ${ctx.business.house_firm ? `<tr><th>Sharing</th><td>${esc(sharingState(row))}</td></tr>` : ''}
         </tbody>
       </table>
+      ${whatsapp ? `<p><a class="btn btn-sm" href="${esc(whatsapp)}" target="_blank" rel="noopener noreferrer">Reply on WhatsApp</a> <span class="muted small">Opens a draft you can review and send.</span></p>` : ''}
       <h3>Message</h3>
       <p>${esc(row.message) || '<span class="muted">No message provided.</span>'}</p>
       ${reviewBlock(row, ctx)}
