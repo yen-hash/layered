@@ -73,7 +73,7 @@ export async function forDesignersRoute(req, res, ctx) {
 
     <h2>The terms, in plain language</h2>
     <p>Listing is free. Layered and Carpenters 匠 have the same owner, and Carpenters receives general interior design enquiries first. For the first ${TRIAL_MONTHS} months after you are listed you see the full contact details of every homeowner whose enquiry reaches you. After that, enquiries still arrive with the project details, but the homeowner's name, phone and email are hidden unless you take a plan or unlock an enquiry. Homeowners are told this when they send an enquiry. You can remove your profile at any time.</p>
-    <p>Questions before you sign up? Email <a href="mailto:layla@layeredsg.com">layla@layeredsg.com</a> or <a href="https://wa.me/6565911530">WhatsApp Layla at +65 6591 1530</a>.</p>
+    <p>Questions before you sign up? Email <a href="mailto:layla@layeredsg.com">layla@layeredsg.com</a> or <a href="https://wa.me/6569311530">WhatsApp Layla at +65 6931 1530</a>.</p>
     <p>Credentials you add are shown as self-declared until we have checked them. We never show a verified mark for something we have not checked. See <a href="/how-layered-works">how Layered works</a> for our rules on credentials, reviews and listing order.</p>`,
   });
 }
