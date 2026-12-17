@@ -191,6 +191,82 @@ a.card:hover .thumb img { transform: scale(1.05); }
 .prose img { border-radius: var(--radius-sm); margin: 1.4em 0; }
 .prose blockquote { margin: 1.6em 0; padding: 4px 0 4px 22px; border-left: 3px solid var(--brand); font-family: var(--serif); font-size: 1.2rem; color: var(--ink); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2.4em 0; }
+
+/* ---------- About ---------- */
+.about-page { padding-top: 12px; padding-bottom: 40px; }
+.about-page section { padding: 0; }
+.about-page .about-hero {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, .78fr);
+  align-items: center;
+  gap: clamp(32px, 7vw, 96px);
+  margin: 24px 0 52px;
+  padding: clamp(28px, 5vw, 66px);
+  background: linear-gradient(125deg, #f9f5ee, #ece5d8);
+  border: 1px solid #e6ddd0;
+  border-radius: 20px;
+}
+.about-intro h1 {
+  max-width: 12ch;
+  margin-bottom: 22px;
+  font-family: var(--prose);
+  font-size: clamp(2.4rem, 1.65rem + 3vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.about-lead { max-width: 41ch; color: var(--ink-2); font-size: clamp(1.06rem, 1rem + .3vw, 1.24rem); font-weight: 550; }
+.about-intro .btn { margin-top: 8px; }
+.about-figure { margin: 0; }
+.about-portrait { position: relative; overflow: hidden; background: var(--sand-2); border-radius: 14px; }
+.about-portrait-photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.about-portrait-mark {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 38px;
+  height: 38px;
+  padding: 6px;
+  background: rgba(255, 255, 255, .8);
+  border-radius: 8px;
+}
+.about-figure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 9px 0 0; color: var(--muted); font-size: .9rem; }
+.about-figure figcaption strong { color: var(--ink); font-size: 1rem; }
+.about-tools h2, .about-details h2 { font-family: var(--prose); font-weight: 500; letter-spacing: -.025em; }
+.about-tool-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 50px);
+  margin: 20px 0 42px;
+  padding: 0;
+  list-style: none;
+}
+.about-tool-list li { padding-top: 15px; border-top: 1px solid var(--line-2); }
+.about-tool-list p, .about-details p { margin-bottom: 0; color: var(--ink-2); }
+.about-tool-list p a, .about-details p a { text-decoration: underline; text-underline-offset: 3px; }
+.about-page .about-details {
+  display: grid;
+  grid-template-columns: 1fr .8fr;
+  gap: clamp(24px, 5vw, 64px);
+  padding: clamp(22px, 4vw, 42px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.about-details h2 { font-size: clamp(1.4rem, 1.25rem + .5vw, 1.8rem); }
+.about-text-link { display: inline-block; margin-top: 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 780px) {
+  .about-page .about-hero { grid-template-columns: 1fr; gap: 26px; margin-bottom: 36px; }
+  .about-intro h1 { max-width: 16ch; }
+  .about-figure { max-width: 430px; }
+  .about-tool-list, .about-page .about-details { grid-template-columns: 1fr; }
+  .about-tool-list { margin-bottom: 30px; }
+}
+@media (max-width: 450px) {
+  .about-page { padding-right: 16px; padding-left: 16px; }
+  .about-page .about-hero { margin-top: 14px; padding: 20px; }
+}
 .prose code { background: var(--sand); padding: 2px 6px; border-radius: 6px; font-size: .88em; }
 .prose-section > * { max-width: 760px; }
 .prose-section > .faq { margin-top: 36px; }
