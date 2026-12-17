@@ -6,7 +6,7 @@ import { esc, layout } from '../lib/render.js';
 import { abs, breadcrumbSchema, faqSchema } from '../lib/seo.js';
 import { breadcrumbNav, faqHtml, formatDate } from '../lib/components.js';
 import { TRADES, TRADE_BY_SLUG, LANDED_PROS, LANDED_COSTS, LANDED_SOURCES, LANDED_REVIEWED, landedEstimate } from '../content/trades.js';
-import { CONTACT_NOTE, antiSpamFields, designerCard, quoteFormHtml } from './public.js';
+import { CONTACT_NOTE, antiSpamFields, designerCard, quoteFormHtml, whatsappReplyField } from './public.js';
 
 const firmsIn = (category) => db.prepare('SELECT * FROM businesses WHERE category = ? AND approved = 1 ORDER BY featured DESC, created_at DESC').all(category);
 const countIn = (category) => db.prepare('SELECT COUNT(*) AS n FROM businesses WHERE category = ? AND approved = 1').get(category).n;
@@ -217,6 +217,7 @@ export async function landedRoute(req, res, ctx) {
           </div>
           <div class="field"><label for="lb-budget">Budget</label><select id="lb-budget" name="budget_range"><option value="">Not sure yet</option><option>Below $500k</option><option>$500k - $1M</option><option>$1M - $2M</option><option>Above $2M</option></select></div>
           <div class="field"><label for="lb-message">About your project</label><textarea id="lb-message" name="message" placeholder="Plot size, current house, what you want to change, target timeline"></textarea></div>
+          ${whatsappReplyField('lb-whatsapp')}
           <p class="muted small">${CONTACT_NOTE}</p>
           <button class="btn btn-block" type="submit">Send my brief</button>
         </form>

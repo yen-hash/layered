@@ -147,8 +147,12 @@ test('money-bait spam sends no email and genuine enquiries follow Carpenters-fir
   assert.equal(R.releaseDue(db, later), 0);
   assert.deepEqual(sent, []);
 
-  await submit({ message: 'Hi, I’d like to renovate the kitchen of my HDB flat.' });
+  await submit({
+    phone: '07000000000', location: 'United Kingdom',
+    message: 'Hi, I’d like to renovate the kitchen of my HDB flat in Singapore.',
+  });
   const privateLead = last();
+  assert.equal(privateLead.phone, '07000000000');
   assert.deepEqual(got(privateLead.id), ['carpenters']);
   assert.equal(R.releaseDue(db, later), 0);
   assert.deepEqual(sent.map((email) => email.to), ['enquiry@example.test']);

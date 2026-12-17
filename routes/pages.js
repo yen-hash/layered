@@ -67,7 +67,7 @@ const PAGES = {
     <p>This policy explains what personal data Layered collects, why, and who sees it. We handle personal data in line with Singapore's Personal Data Protection Act (PDPA).</p>
     <h2>What we collect</h2>
     <ul>
-      <li><strong>Homeowner enquiries:</strong> your name, email, phone number, property type, location, budget and the project details you write.</li>
+      <li><strong>Homeowner enquiries:</strong> your name, email, phone number, WhatsApp reply preference, property type, location, budget and the project details you write.</li>
       <li><strong>Firm accounts:</strong> business name, contact details, credentials, portfolio photos and project information, plus your login email and a hashed password.</li>
       <li><strong>Reviews:</strong> the review you write and your name as you choose to show it.</li>
       <li><strong>Usage data:</strong> basic technical information such as pages visited and device type, collected through cookies and, if enabled, Google Analytics.</li>
@@ -77,6 +77,7 @@ const PAGES = {
       <li>To pass on your enquiry. Layered and Carpenters 匠 have the same owner. General interior design enquiries go to Carpenters 匠 first, for 24 hours. If you ticked the sharing box, up to 2 other firms that take your kind of project may receive it after that, or sooner if Carpenters cannot take it. If you did not tick it, no other firm receives it. An enquiry sent from a firm's profile goes to that firm only. Trade requests go to up to 3 firms in that trade. Landed project briefs go to up to two architects, two engineers and two builders.</li>
       <li>A firm on a paid plan or a trial receives your contact details with your enquiry, and so does Carpenters. Any other firm sees only your project details until it unlocks your enquiry. Firms that do not have access never receive your contact details.</li>
       <li>To keep a record of whether and when you agreed to sharing. You can withdraw that at any time, and we will stop any sharing that has not happened yet.</li>
+      <li>If you tick the WhatsApp reply option, firms with access to your enquiry can use WhatsApp to reply about that project. The option is separate from consent to share your enquiry with additional firms.</li>
       <li>To run accounts, send service emails such as password resets and review invitations, and keep the site secure.</li>
       <li>To understand which pages are useful and improve the site.</li>
     </ul>

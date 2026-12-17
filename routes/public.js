@@ -4,6 +4,7 @@ import { db, PROPERTY_TYPES, STYLES, BUDGET_RANGES } from '../db.js';
 import { esc, layout, placeholderIllustration } from '../lib/render.js';
 import { deliverLead, routeDesignLead, sqlTime } from '../lib/leadRouting.js';
 import { spamCheck } from '../lib/spam.js';
+import { singaporeWhatsAppNumber } from '../lib/whatsapp.js';
 import { credentialBadges, credentialsPanel } from '../lib/credentials.js';
 import { abs, breadcrumbSchema, organizationSchema, websiteSchema } from '../lib/seo.js';
 import { breadcrumbNav } from '../lib/components.js';
@@ -91,6 +92,11 @@ export const CONTACT_NOTE = `${ACCESS_NOTE} If no firm has had access, we delete
 // Two quiet checks on every enquiry form: a field only a bot fills in, and the time the page was made.
 export const antiSpamFields = () => `<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="hp_field" tabindex="-1" autocomplete="off"></label></div><input type="hidden" name="shown" value="${Date.now()}">`;
 
+export const whatsappReplyField = (id) => `<div class="field checkbox-row">
+    <input type="checkbox" id="${id}" name="whatsapp_ok" value="1">
+    <label for="${id}" style="margin:0;">Reply by WhatsApp. The firms that receive my enquiry can message this Singapore number about my project.</label>
+  </div>`;
+
 export function leadFormHtml(prefill = {}, toBusiness = null) {
   const sel = (v, want) => (v === want ? ' selected' : '');
   return `
@@ -136,6 +142,7 @@ export function leadFormHtml(prefill = {}, toBusiness = null) {
         <label for="lf-message">Tell us about your project</label>
         <textarea id="lf-message" name="message" placeholder="e.g. 4-room HDB resale, looking to renovate kitchen and living room, hoping to start in 2 months">${esc(prefill.message || '')}</textarea>
       </div>
+      ${whatsappReplyField('lf-whatsapp')}
       ${toBusiness ? `<p class="muted small">${toBusiness.house_firm ? `${OWNER_NOTE} ` : ''}${CONTACT_NOTE}</p>` : `<p class="small"><strong>${OWNER_NOTE}</strong> Your enquiry and contact details go to Carpenters first.</p>
       <div class="field checkbox-row"><input type="checkbox" name="share_ok" id="lf-share" value="1"><label for="lf-share" style="margin:0;">If needed, also share my project and contact details with up to 2 other firms. This happens after 24 hours, or sooner if Carpenters cannot take it.</label></div>
       <p class="muted small">Leave it unticked and only Carpenters receives your enquiry. If you tick it: ${ACCESS_NOTE} You can ask us to stop before it is shared. ${PRIVACY_LINK}</p>`}
@@ -164,6 +171,7 @@ export function quoteFormHtml(category, heading, intro = '', toBusiness = null) 
       </div>
       <div class="field"><label for="qf-type">Property type</label><select id="qf-type" name="property_type"><option value="">Select</option>${PROPERTY_TYPES.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select></div>
       <div class="field"><label for="qf-message">What do you need?</label><textarea id="qf-message" name="message" placeholder="Describe the job, sizes or quantities, and when you need it done"></textarea></div>
+      ${whatsappReplyField('qf-whatsapp')}
       <p class="muted small">${CONTACT_NOTE}</p>
       <button class="btn btn-block" type="submit">Request quotes</button>
     </form>
@@ -469,6 +477,14 @@ export async function submitLeadRoute(req, res, ctx, fields) {
     return;
   }
 
+  const whatsappOk = fields.whatsapp_ok === '1';
+  const whatsappNumber = whatsappOk ? singaporeWhatsAppNumber(fields.phone) : '';
+  if (whatsappOk && !whatsappNumber) {
+    res.writeHead(302, { Location: back + '?err=' + encodeURIComponent('Enter a valid Singapore number to get your reply by WhatsApp.') });
+    res.end();
+    return;
+  }
+
   let message = String(fields.message || '');
   let propertyType = fields.property_type || '';
   if (category === 'landed') {
@@ -489,9 +505,9 @@ export async function submitLeadRoute(req, res, ctx, fields) {
   const general = !direct && category === DEFAULT_CATEGORY;
   const shareOk = general && fields.share_ok === '1';
 
-  const insertLead = db.prepare(`INSERT INTO leads (name, email, phone, property_type, style, budget_range, location, message, category, share_ok, share_ok_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-  const info = insertLead.run(name, email, fields.phone || '', propertyType, fields.style || '', fields.budget_range || '', fields.location || '', message.slice(0, 5000), category, shareOk ? 1 : 0, shareOk ? sqlTime(new Date()) : null);
+  const insertLead = db.prepare(`INSERT INTO leads (name, email, phone, property_type, style, budget_range, location, message, category, share_ok, share_ok_at, whatsapp_ok)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  const info = insertLead.run(name, email, whatsappOk ? '+' + whatsappNumber : fields.phone || '', propertyType, fields.style || '', fields.budget_range || '', fields.location || '', message.slice(0, 5000), category, shareOk ? 1 : 0, shareOk ? sqlTime(new Date()) : null, whatsappOk ? 1 : 0);
   const lead = db.prepare('SELECT * FROM leads WHERE id = ?').get(info.lastInsertRowid);
 
   // Junk is kept aside for an admin to check. The sender sees the same thank-you, so a bot learns nothing.
