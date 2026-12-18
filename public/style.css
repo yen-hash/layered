@@ -917,6 +917,12 @@ body.evening { background: var(--bg); color: var(--ink); --bg: #24262b; --surfac
 .ev-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28, 24, 18, .5) 0, rgba(28, 24, 18, 0) 22%, rgba(28, 24, 18, 0) 44%, rgba(30, 28, 28, .88) 100%); }
 .ev-copy { position: relative; z-index: 1; padding: 0 44px 36px; }
 .evening .ev-copy h1 { font-size: clamp(2.1rem, 4.4vw, 4rem); line-height: 1.06; letter-spacing: -.025em; margin: 0 0 20px; max-width: 17ch; text-wrap: balance; }
+.ev-hero.ev-hero-budget { height: auto; min-height: clamp(370px, 58svh, 540px); }
+.ev-hero-budget::after { background: linear-gradient(90deg, rgba(23, 24, 21, .86), rgba(23, 24, 21, .54) 52%, transparent), linear-gradient(0deg, rgba(18, 21, 18, .72), transparent 78%); }
+.ev-hero-budget .ev-copy { padding-top: 48px; }
+.ev-budget-detail { max-width: 37ch; margin: 0 0 22px; color: #f7f4ed; font-size: clamp(1rem, 2vw, 1.2rem); }
+.ev-budget-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.ev-budget-actions a:not(.btn) { color: #f7f4ed; text-decoration: underline; text-underline-offset: 4px; }
 .ev-start { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; font-size: 1.3rem; font-weight: 300; }
 .evening .ev-start select { appearance: none; width: auto; font: inherit; font-weight: 500; color: var(--brand); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f3c46b' stroke-width='2'/%3E%3C/svg%3E") right 2px center no-repeat; border: 0; border-bottom: 1.5px solid rgba(243, 196, 107, .6); border-radius: 0; padding: 4px 24px 4px 2px; cursor: pointer; }
 .ev-start option { color: #222; background: #fff; }

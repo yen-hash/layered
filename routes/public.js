@@ -183,6 +183,7 @@ export async function homeRoute(req, res, ctx) {
   const site = ctx.site;
   // The cost tools link here with ?type=...&budget=... (and the room planner with &brief=...) so the brief form starts filled in.
   const q = new URL(req.url, 'http://x').searchParams;
+  const budgetLanding = q.get('start') === 'budget';
   const prefill = {
     propertyType: PROPERTY_TYPES.includes(q.get('type')) ? q.get('type') : undefined,
     budget: BUDGET_RANGES.includes(q.get('budget')) ? q.get('budget') : undefined,
@@ -200,19 +201,27 @@ export async function homeRoute(req, res, ctx) {
   const byRoom = ROOMS.map(([k]) => homes.filter((h) => h.room === k));
   const mixed = [];
   for (let i = 0; mixed.length < homes.length; i += 1) for (const list of byRoom) if (list[i]) mixed.push(list[i]);
+  const enquiry = `<section class="wrap ev-form">${leadFormHtml(prefill)}</section>`;
   const body = `
-  <section class="ev-hero">
+  <section class="ev-hero${budgetLanding ? ' ev-hero-budget' : ''}">
     ${pic(cover, '100vw', false).replace('<img ', '<img class="ev-cover" fetchpriority="high" ')}
     <div class="ev-copy">
-      <h1>Find the home you want to come back to.</h1>
+      ${budgetLanding ? `
+      <h1>Make your reno budget go further.</h1>
+      <p class="ev-budget-detail">Tell us what you want to change, what you can keep and what you plan to spend.</p>
+      <div class="ev-budget-actions">
+        <a class="btn" href="#get-recommendations">Ask about my renovation</a>
+        <a href="/tools/renovation-budget-planner">Plan my budget first</a>
+      </div>` : `<h1>Find the home you want to come back to.</h1>
       <form class="ev-start" action="/#get-recommendations" method="get">
         <label>I have <select name="type" aria-label="Property type">${homeTypes.map(([v, t]) => opt(v, t, prefill.propertyType)).join('')}</select></label>
         <label>and about <select name="budget" aria-label="Budget">${BUDGET_RANGES.map((r) => opt(r, r.replace('Below', 'below').replace('Above', 'above'), prefill.budget || '$50k - $100k')).join('')}</select></label>
         <span>to spend.</span>
         <button type="submit">Start</button>
-      </form>
+      </form>`}
     </div>
   </section>
+  ${budgetLanding ? enquiry : ''}
   <div class="ev-strip" tabindex="0" role="region" aria-label="Homes, scroll sideways">${mixed.slice(0, 12).map((h) => tile(h, '280px')).join('')}</div>
   <section class="ev-homes" id="homes">
     <div class="ev-bar"><h2>Homes you can ask about</h2>
@@ -221,7 +230,7 @@ export async function homeRoute(req, res, ctx) {
     <p class="ev-note">Homes by Carpenters. ${OWNER_NOTE} Tap a home to ask about it.</p>
   </section>
   <script>(function(){var w=document.querySelector('.ev-wall'),bs=document.querySelectorAll('.ev-rooms button');bs.forEach(function(b){b.addEventListener('click',function(){var r=b.dataset.show;bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});w.classList.toggle('filtered',!!r);w.querySelectorAll('a').forEach(function(a){a.hidden=!!r&&a.dataset.room!==r})})})})();</script>
-  <section class="wrap ev-form">${leadFormHtml(prefill)}</section>
+  ${budgetLanding ? '' : enquiry}
   <section class="wrap">
     <h2>Designers on Layered</h2>
     <p class="section-sub">Compare their work, and check their HDB licence and CaseTrust details.</p>
