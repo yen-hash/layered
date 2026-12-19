@@ -22,6 +22,7 @@ import { blogAdminList, blogAdminEditor, blogAdminSave, blogAdminDelete } from '
 import { isAdmin } from './lib/admin.js';
 import { calculatorRoute, estimatorRoute, plannerRoute } from './routes/tools.js';
 import { forDesignersRoute, howItWorksRoute } from './routes/trust.js';
+import { listingInviteAdmin, listingInviteConfirmRoute, listingInviteSubmit } from './routes/listingInvites.js';
 import { resourcesRoute, quizRoute, budgetPlannerRoute, quoteCompareRoute } from './routes/resources.js';
 import { verificationList, verificationAction } from './routes/verification.js';
 import { accountsList, accountReset, accountAccess, accountLeads, accountLeadToggle, accountDeletePage, accountDelete, accountApprove } from './routes/accounts.js';
@@ -99,7 +100,7 @@ function enableCompression(req, res) {
   };
 }
 
-const PRIVATE_PREFIXES = ['/dashboard', '/login', '/logout', '/leads', '/review', '/forgot', '/reset'];
+const PRIVATE_PREFIXES = ['/dashboard', '/login', '/logout', '/leads', '/review', '/forgot', '/reset', '/for-designers/invite'];
 
 function getSessionBusiness(req) {
   const cookies = parseCookies(req);
@@ -207,6 +208,9 @@ async function router(req, res) {
     if (req.method === 'GET' && url.pathname === '/resources') return await resourcesRoute(req, res, ctx);
     if (req.method === 'GET' && url.pathname === '/tools/renovation-quote-comparison') return await quoteCompareRoute(req, res, ctx);
     if (req.method === 'GET' && url.pathname === '/for-designers') return await forDesignersRoute(req, res, ctx);
+    if (req.method === 'POST' && url.pathname === '/for-designers/invite') return await listingInviteSubmit(req, res);
+    const listingLink = url.pathname.match(/^\/for-designers\/invite\/([a-f0-9]{64})$/);
+    if (listingLink && ['GET', 'POST'].includes(req.method)) return await listingInviteConfirmRoute(req, res, ctx, listingLink[1]);
     if (req.method === 'GET' && url.pathname === '/how-layered-works') return await howItWorksRoute(req, res, ctx);
     if (req.method === 'GET' && url.pathname === '/tools/renovation-budget-planner') return await budgetPlannerRoute(req, res, ctx);
     if (req.method === 'GET' && url.pathname === '/tools/design-style-quiz') return await quizRoute(req, res, ctx, url);
@@ -325,6 +329,7 @@ async function router(req, res) {
       const acctOk = url.pathname.match(/^\/dashboard\/accounts\/(\d+)\/(approve|hide)$/);
       if (req.method === 'POST' && acctOk) return await accountApprove(req, res, ctx, Number(acctOk[1]), acctOk[2] === 'approve');
       if (req.method === 'GET' && url.pathname === '/dashboard/enquiries') return await enquiriesPage(req, res, ctx);
+      if (req.method === 'GET' && url.pathname === '/dashboard/listing-invites') return listingInviteAdmin(req, res, ctx);
       const enqNot = url.pathname.match(/^\/dashboard\/enquiries\/(\d+)\/notspam$/);
       if (req.method === 'POST' && enqNot) return await enquiryNotSpam(req, res, ctx, Number(enqNot[1]));
       const enqStop = url.pathname.match(/^\/dashboard\/enquiries\/(\d+)\/stop$/);

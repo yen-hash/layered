@@ -6,6 +6,7 @@ import { layout } from '../lib/render.js';
 import { breadcrumbSchema, faqSchema } from '../lib/seo.js';
 import { breadcrumbNav, faqHtml } from '../lib/components.js';
 import { TRIAL_MONTHS, PURGE_DAYS } from '../lib/leadAccess.js';
+import { listingInviteForm } from './listingInvites.js';
 
 const FIRM_FAQS = [
   { q: 'Is it free to list my firm?', a: `Yes. Creating a profile, adding projects and receiving enquiries costs nothing to start. For the first ${TRIAL_MONTHS} months after you are listed you see the full contact details of every homeowner whose enquiry reaches you.` },
@@ -52,6 +53,7 @@ export async function forDesignersRoute(req, res, ctx) {
     <h1>List your firm on Layered, free</h1>
     <p class="lead">Singapore homeowners use Layered to compare interior designers, check HDB licence and CaseTrust details, and plan a renovation. A profile takes about ten minutes, and enquiries sent from your profile go straight to your dashboard.</p>
     <p><a class="btn" href="/signup">Create your free profile</a> <a class="btn btn-outline" href="/designers">See how firms appear</a></p>
+    ${listingInviteForm}
 
     <h2>What you get</h2>
     <ul>

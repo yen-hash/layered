@@ -69,6 +69,7 @@ const PAGES = {
     <ul>
       <li><strong>Homeowner enquiries:</strong> your name, email, phone number, WhatsApp reply preference, property type, location, budget and the project details you write.</li>
       <li><strong>Firm accounts:</strong> business name, contact details, credentials, portfolio photos and project information, plus your login email and a hashed password.</li>
+      <li><strong>Listing invitations:</strong> company name, work email and the date you requested and confirmed one invitation.</li>
       <li><strong>Reviews:</strong> the review you write and your name as you choose to show it.</li>
       <li><strong>Usage data:</strong> basic technical information such as pages visited and device type, collected through cookies and, if enabled, Google Analytics.</li>
     </ul>
@@ -79,6 +80,7 @@ const PAGES = {
       <li>To keep a record of whether and when you agreed to sharing. You can withdraw that at any time, and we will stop any sharing that has not happened yet.</li>
       <li>If you tick the WhatsApp reply option, firms with access to your enquiry can use WhatsApp to reply about that project. The option is separate from consent to share your enquiry with additional firms.</li>
       <li>To run accounts, send service emails such as password resets and review invitations, and keep the site secure.</li>
+      <li>To confirm your work email and send a single listing invitation at your request. You can withdraw through your confirmation link before the invitation is sent.</li>
       <li>To understand which pages are useful and improve the site.</li>
     </ul>
     <p>Firms may pay us for a plan or to unlock an enquiry that reached them in the ways above. Apart from that, we do not sell your personal data.</p>
@@ -95,7 +97,7 @@ const PAGES = {
     <h2>Your choices</h2>
     <p>You can ask to access or correct the personal data we hold about you, or withdraw your consent to our using it. To do so, ${contact()}. Firms can edit their own profile and photos from their dashboard.</p>
     <h2>Changes</h2>
-    <p>We may update this policy and will change the date below when we do. Last updated: November 2026.</p>`,
+    <p>We may update this policy and will change the date below when we do. Last updated: December 2026.</p>`,
   },
   terms: {
     title: 'Terms of Use for Homeowners and Firms',

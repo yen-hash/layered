@@ -6,6 +6,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { hashToken } from '../lib/passwordReset.js';
 
 const PORT = 3298;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -61,6 +63,32 @@ after(async () => {
   // Windows keeps the database file locked until the server has really exited.
   if (server && server.exitCode === null) { const gone = new Promise((r) => server.once('exit', r)); server.kill(); await gone; }
   fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+});
+
+test('the public listing confirmation link needs a deliberate POST and the queue is admin-only', async () => {
+  const database = new DatabaseSync(env.DB_PATH);
+  const token = 'a'.repeat(64);
+  try {
+    database.prepare(`
+      INSERT INTO listing_invites (company_name, firm_key, email, consent_version, token_hash, requested_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run('Listing Test Studio', 'listing-test', 'test@listing.test', 'test', hashToken(token), Date.now());
+    const p = `/for-designers/invite/${token}`;
+    const peek = await req('GET', p);
+    assert.equal(peek.status, 200);
+    assert.equal(peek.headers.get('referrer-policy'), 'no-referrer');
+    assert.match(await peek.text(), /Confirm my request/);
+    assert.equal(database.prepare('SELECT confirmed_at FROM listing_invites WHERE email = ?').get('test@listing.test').confirmed_at, null);
+    assert.equal((await post(p, '', { action: 'confirm' })).status, 303);
+    const privatePath = '/dashboard/listing-invites';
+    assert.equal((await req('GET', privatePath)).status, 302);
+    assert.equal((await req('GET', privatePath, { cookie: firm })).status, 403);
+    assert.match(await (await req('GET', privatePath, { cookie: admin })).text(), /1 of 50.*Listing Test Studio/s);
+    assert.equal((await post(p, '', { action: 'withdraw' })).status, 303);
+    assert.match(await (await req('GET', privatePath, { cookie: admin })).text(), /0 of 50/);
+  } finally {
+    database.close();
+  }
 });
 
 test('profile saves with credentials', async () => {
