@@ -187,6 +187,11 @@ async function router(req, res) {
     // ----- SEO files -----
     if (req.method === 'GET' && url.pathname === '/robots.txt') return robotsRoute(req, res, ctx);
     if (req.method === 'GET' && url.pathname === '/sitemap.xml') return sitemapRoute(req, res, ctx);
+    if (req.method === 'GET' && url.pathname === '/googlee6ea083234d00e95.html') {
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.end('google-site-verification: googlee6ea083234d00e95.html');
+      return;
+    }
 
     // ----- Public -----
     if (req.method === 'GET' && url.pathname === '/') return await homeRoute(req, res, ctx);
