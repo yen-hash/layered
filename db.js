@@ -59,6 +59,23 @@ db.exec(`
     created_at TEXT DEFAULT (datetime('now'))
   );
 
+  CREATE TABLE IF NOT EXISTS listing_invites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_name TEXT NOT NULL,
+    firm_key TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    consent_version TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    requested_at INTEGER NOT NULL,
+    confirmed_at INTEGER,
+    withdrawn_at INTEGER,
+    batch_day TEXT,
+    attempted_at INTEGER,
+    sent_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS idx_listing_invites_batch ON listing_invites(batch_day);
+  CREATE INDEX IF NOT EXISTS idx_listing_invites_firm ON listing_invites(firm_key);
+
   CREATE TABLE IF NOT EXISTS lead_matches (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,

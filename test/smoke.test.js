@@ -61,7 +61,7 @@ test('firm dashboard pages and the lead detail page render', async () => {
 });
 
 test('admin-only pages refuse a normal firm', async () => {
-  for (const p of ['/dashboard/blog', '/dashboard/verification', '/dashboard/reviews']) {
+  for (const p of ['/dashboard/blog', '/dashboard/verification', '/dashboard/reviews', '/dashboard/listing-invites']) {
     assert.equal((await get(p, true)).status, 403, p);
   }
 });
@@ -73,6 +73,9 @@ test('private pages redirect visitors to login', async () => {
 
 test('trust pages state the real terms', async () => {
   const firm = await (await fetch(`${BASE}/for-designers`)).text();
+  assert.match(firm, /id="listing-invite" method="post" action="\/for-designers\/invite"/);
+  assert.match(firm, /name="listing_opt_in" value="1" required/);
+  assert.doesNotMatch(firm, /name="listing_opt_in"[^>]*checked/);
   assert.match(firm, /first 3 months/);
   assert.match(firm, /hidden unless you take a plan or unlock/);
   assert.ok(firm.includes('<a href="mailto:layla@layeredsg.com">layla@layeredsg.com</a>'));
