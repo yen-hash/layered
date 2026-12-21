@@ -42,6 +42,7 @@ export async function signupPage(req, res, ctx) {
       </div>
       <div class="field"><label>Property types you take on</label>${chipGroup('property_types', PROPERTY_TYPES)}</div>
       <div class="field"><label>Styles you specialize in <span class="muted small">(interior designers)</span></label>${chipGroup('styles', STYLES)}</div>
+      <p class="hint">Read how the <a href="/for-designers">free listing and three-month enquiry trial</a> work, and review the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a> before signing up.</p>
       <button class="btn btn-block" type="submit">Create business account</button>
       <p class="hint" style="margin-top:14px;text-align:center;">Already have an account? <a href="/login">Log in</a></p>
     </form>
