@@ -16,7 +16,7 @@ export const listingInviteForm = `
       <div class="grid grid-2">
         <div class="field">
           <label for="listing-company-name">Company name</label>
-          <input id="listing-company-name" name="company_name" autocomplete="organization" maxlength="120" required>
+          <input id="listing-company-name" type="text" name="company_name" autocomplete="organization" maxlength="120" required>
         </div>
         <div class="field">
           <label for="listing-work-email">Work email</label>

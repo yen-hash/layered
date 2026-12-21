@@ -12,7 +12,7 @@ import { hashToken } from '../lib/passwordReset.js';
 const PORT = 3298;
 const BASE = `http://127.0.0.1:${PORT}`;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'layered-flows-'));
-const env = { ...process.env, PORT: String(PORT), DB_PATH: path.join(TMP, 'app.db'), UPLOAD_DIR: path.join(TMP, 'uploads'), ADMIN_EMAILS: 'admin@flows.test', NODE_ENV: 'test' };
+const env = { ...process.env, PORT: String(PORT), DB_PATH: path.join(TMP, 'app.db'), UPLOAD_DIR: path.join(TMP, 'uploads'), ADMIN_EMAILS: 'admin@flows.test', CONTACT_EMAIL: 'account-support@flows.test', NODE_ENV: 'test' };
 const LOG = path.join(process.cwd(), 'data', 'notifications.log');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const tag = Date.now().toString(36);
@@ -299,6 +299,8 @@ test('admin can delete a duplicate firm; name must match; self-delete refused', 
 test('signup refuses a second profile for a firm that already has one', async () => {
   const res = await post('/signup', '', { company_name: `FLOW STUDIO ${tag} Interior Pte Ltd`, email: `second-${tag}@flows.test`, password: 'Passw0rd!second' });
   assert.match(loc(res), /already exists/);
+  assert.match(loc(res), /layla@layeredsg\.com/);
+  assert.ok(!loc(res).includes(env.CONTACT_EMAIL));
   const again = await post('/login', '', { email: `second-${tag}@flows.test`, password: 'Passw0rd!second' });
   assert.ok(!cookieOf(again).includes('session='), 'no account was created');
 });
@@ -365,11 +367,13 @@ test('a new firm is hidden until an admin approves it, and gets no enquiries mea
   assert.equal((await req('GET', `/designers/${slug}`, { cookie })).status, 200, 'the firm can preview its own profile');
   for (const p of ['/', '/designers', '/interior-designers/hdb', '/sitemap.xml', `/compare?d=${slug}`]) assert.ok(!(await html(p)).includes(name) && !(await html(p)).includes(`/designers/${slug}<`), `${p} must not list it`);
   assert.match(await html('/dashboard', cookie), /Waiting for approval/);
+  assert.match(await html('/dashboard/leads', cookie), /Waiting for approval\. Your firm can receive enquiries after Layered approves your profile/);
   const refused = await req('POST', '/leads', { body: form({ name: 'H', email: `nb-${tag}@flows.test`, business: slug }), headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-forwarded-for': '203.0.113.8' } });
   assert.match(loc(refused), /no longer listed/);
   assert.equal((await approve(name, 'approve', cookie)).status, 403, 'a firm cannot approve itself');
   assert.match(loc(await approve(name)), /now listed/);
   assert.equal((await req('GET', `/designers/${slug}`)).status, 200);
+  assert.match(await html('/dashboard/leads', cookie), /No leads yet\. Enquiries routed to your firm will appear here/);
   assert.match(loc(await approve(name, 'hide')), /now hidden/);
   assert.equal((await req('GET', `/designers/${slug}`)).status, 404);
   assert.match(loc(await approve('Carpenters 匠', 'hide')), /cannot be hidden/);

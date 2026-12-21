@@ -25,7 +25,8 @@ export async function signupPage(req, res, ctx) {
   <div class="wrap split-auth">
     <form class="panel" method="post" action="/signup">
       <h1>List your business on Layered</h1>
-      <p class="section-sub">Interior designers, renovation trades and landed specialists: get a free profile, a project gallery, and inbound leads sent straight to your dashboard.</p>
+      <p class="section-sub">Create a free profile and project gallery. We review your firm before your profile goes live and can receive enquiries.</p>
+      <p class="hint">Company name, work email and password are required. You can add the other details later.</p>
       <div class="field"><label for="category">Type of business</label>${categorySelect(new URL(req.url, 'http://x').searchParams.get('category') || DEFAULT_CATEGORY)}</div>
       <div class="two-col">
         <div class="field"><label>Company name</label><input type="text" name="company_name" required></div>
@@ -33,7 +34,7 @@ export async function signupPage(req, res, ctx) {
       </div>
       <div class="two-col">
         <div class="field"><label>Work email</label><input type="email" name="email" required></div>
-        <div class="field"><label>Password</label><input type="password" name="password" minlength="8" required></div>
+        <div class="field"><label>Password</label><input type="password" name="password" minlength="8" aria-describedby="signup-password-help" required><p class="hint" id="signup-password-help">At least 8 characters.</p></div>
       </div>
       <div class="two-col">
         <div class="field"><label>Phone</label><input type="tel" name="phone"></div>
@@ -41,6 +42,7 @@ export async function signupPage(req, res, ctx) {
       </div>
       <div class="field"><label>Property types you take on</label>${chipGroup('property_types', PROPERTY_TYPES)}</div>
       <div class="field"><label>Styles you specialize in <span class="muted small">(interior designers)</span></label>${chipGroup('styles', STYLES)}</div>
+      <p class="hint">Read how the <a href="/for-designers">free listing and three-month enquiry trial</a> work, and review the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a> before signing up.</p>
       <button class="btn btn-block" type="submit">Create business account</button>
       <p class="hint" style="margin-top:14px;text-align:center;">Already have an account? <a href="/login">Log in</a></p>
     </form>
@@ -73,8 +75,7 @@ export async function signupSubmit(req, res, fields) {
   // Stop a firm that already has a profile (for example one Layered created for it) from creating a second one.
   const dup = findNameDuplicate(db, companyName);
   if (dup) {
-    const m = process.env.CONTACT_EMAIL || '';
-    res.writeHead(302, { Location: '/signup?err=' + encodeURIComponent(`A profile for "${dup.company_name}" already exists on Layered. Ask the person who set it up for your login, or contact us${m ? ` at ${m}` : ''} and we will give you access to the existing profile.`) });
+    res.writeHead(302, { Location: '/signup?err=' + encodeURIComponent(`A profile for "${dup.company_name}" already exists on Layered. Ask the person who set it up for your login, or email layla@layeredsg.com for help getting access.`) });
     res.end();
     return;
   }

@@ -74,6 +74,7 @@ test('private pages redirect visitors to login', async () => {
 test('trust pages state the real terms', async () => {
   const firm = await (await fetch(`${BASE}/for-designers`)).text();
   assert.match(firm, /id="listing-invite" method="post" action="\/for-designers\/invite"/);
+  assert.match(firm, /id="listing-company-name" type="text"/);
   assert.match(firm, /name="listing_opt_in" value="1" required/);
   assert.doesNotMatch(firm, /name="listing_opt_in"[^>]*checked/);
   assert.match(firm, /first 3 months/);
