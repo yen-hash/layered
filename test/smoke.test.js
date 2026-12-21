@@ -10,7 +10,7 @@ import path from 'node:path';
 const PORT = 3299;
 const BASE = `http://127.0.0.1:${PORT}`;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'layered-smoke-'));
-const env = { ...process.env, PORT: String(PORT), DB_PATH: path.join(TMP, 'app.db'), UPLOAD_DIR: path.join(TMP, 'uploads'), ADMIN_EMAILS: 'admin@smoke.test', NODE_ENV: 'test' };
+const env = { ...process.env, PORT: String(PORT), DB_PATH: path.join(TMP, 'app.db'), UPLOAD_DIR: path.join(TMP, 'uploads'), ADMIN_EMAILS: 'admin@smoke.test', CONTACT_EMAIL: 'account-support@smoke.test', NODE_ENV: 'test' };
 let server;
 let cookie = '';
 
@@ -91,4 +91,9 @@ test('trust pages state the real terms', async () => {
   for (const p of ['/', '/services/lighting', '/landed']) assert.ok(!/stay hidden from a firm until that firm unlocks/.test(await (await fetch(BASE + p)).text()), p);
   const terms = await (await fetch(`${BASE}/terms`)).text();
   assert.match(terms, /Plans, trials and enquiries/);
+  const legalContact = '<a href="mailto:layla@layeredsg.com">layla@layeredsg.com</a>';
+  for (const page of [privacy, terms]) {
+    assert.ok(page.includes(legalContact));
+    assert.ok(!page.includes(env.CONTACT_EMAIL));
+  }
 });
