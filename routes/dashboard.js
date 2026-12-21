@@ -322,6 +322,9 @@ function accessBanner(b) {
 
 export async function leadsPage(req, res, ctx) {
   const leads = db.prepare(`SELECT l.*, lm.status, lm.unlocked_at, lm.id as match_id FROM lead_matches lm JOIN leads l ON l.id = lm.lead_id WHERE lm.business_id = ? ORDER BY lm.created_at DESC`).all(ctx.business.id).map((l) => visibleLead(l, ctx.business, l));
+  const emptyMessage = ctx.business.approved
+    ? 'No leads yet. Enquiries routed to your firm will appear here.'
+    : 'Waiting for approval. Your firm can receive enquiries after Layered approves your profile.';
   const inner = `
     <h1>Leads</h1>
     ${accessBanner(ctx.business)}
@@ -338,7 +341,7 @@ export async function leadsPage(req, res, ctx) {
           <td><a href="/dashboard/leads/${l.match_id}">View</a></td>
         </tr>`).join('')}
       </tbody>
-    </table>` : `<div class="empty-state">No leads yet. They'll appear here as soon as a matching homeowner submits a request.</div>`}
+    </table>` : `<div class="empty-state">${emptyMessage}</div>`}
   `;
   res.end(dashLayout('/dashboard/leads', inner, ctx));
 }
