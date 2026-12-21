@@ -2,12 +2,7 @@
 import { esc, layout } from '../lib/render.js';
 import { breadcrumbNav } from '../lib/components.js';
 
-const contact = () => {
-  const e = process.env.CONTACT_EMAIL || '';
-  return /^[^@\s<>"]+@[^@\s<>"]+$/.test(e)
-    ? `email us at <a href="mailto:${esc(e)}">${esc(e)}</a>`
-    : 'send us a message through the enquiry form on the <a href="/">home page</a>';
-};
+const legalContact = 'email us at <a href="mailto:layla@layeredsg.com">layla@layeredsg.com</a>';
 
 const PAGES = {
   about: {
@@ -95,7 +90,7 @@ const PAGES = {
     <h2>Keeping and deleting data</h2>
     <p>We keep personal data only as long as we need it for the purposes above or the law requires. If no firm has had access to your enquiry, we delete your name, phone number, email and message 90 days after you send it. You can also ask us to delete your enquiry or account at any time.</p>
     <h2>Your choices</h2>
-    <p>You can ask to access or correct the personal data we hold about you, or withdraw your consent to our using it. To do so, ${contact()}. Firms can edit their own profile and photos from their dashboard.</p>
+    <p>You can ask to access or correct the personal data we hold about you, or withdraw your consent to our using it. To do so, ${legalContact}. Firms can edit their own profile and photos from their dashboard.</p>
     <h2>Changes</h2>
     <p>We may update this policy and will change the date below when we do. Last updated: December 2026.</p>`,
   },
@@ -120,7 +115,7 @@ const PAGES = {
     <h2>Liability</h2>
     <p>The site is provided as is. To the extent the law allows, Layered is not liable for losses arising from your dealings with any firm or from reliance on information on the site.</p>
     <h2>Changes and contact</h2>
-    <p>We may update these terms. Continued use means you accept the updated terms. Questions: ${contact()}. Last updated: November 2026.</p>`,
+    <p>We may update these terms. Continued use means you accept the updated terms. Questions: ${legalContact}. Last updated: November 2026.</p>`,
   },
 };
 
