@@ -45,7 +45,7 @@ const PAGES = {
     <section class="about-details" aria-label="How Layered works and how to get in touch">
       <div>
         <h2>Who receives your enquiry</h2>
-        <p>Layered and Carpenters 匠 have the same owner. Carpenters receives general interior design enquiries first, and other firms can receive yours only with your consent. If you enquire from a firm’s profile, it goes directly to that firm.</p>
+        <p>General interior design enquiries go to one listed firm first, and other firms can receive yours only with your consent. If you enquire from a firm’s profile, it goes directly to that firm.</p>
         <a class="about-text-link" href="/how-layered-works">See how enquiries work</a>
       </div>
       <div>
@@ -70,8 +70,8 @@ const PAGES = {
     </ul>
     <h2>How we use it</h2>
     <ul>
-      <li>To pass on your enquiry. Layered and Carpenters 匠 have the same owner. General interior design enquiries go to Carpenters 匠 first, for 24 hours. If you ticked the sharing box, up to 2 other firms that take your kind of project may receive it after that, or sooner if Carpenters cannot take it. If you did not tick it, no other firm receives it. An enquiry sent from a firm's profile goes to that firm only. Trade requests go to up to 3 firms in that trade. Landed project briefs go to up to two architects, two engineers and two builders.</li>
-      <li>A firm on a paid plan or a trial receives your contact details with your enquiry, and so does Carpenters. Any other firm sees only your project details until it unlocks your enquiry. Firms that do not have access never receive your contact details.</li>
+      <li>To pass on your enquiry. General interior design enquiries go to one listed firm first, for 24 hours. If you ticked the sharing box, up to 2 other firms that take your kind of project may receive it after that, or sooner if the first firm cannot take it. If you did not tick it, no other firm receives it. An enquiry sent from a firm's profile goes to that firm only. Trade requests go to up to 3 firms in that trade. Landed project briefs go to up to two architects, two engineers and two builders.</li>
+      <li>A firm on a paid plan or a trial receives your contact details with your enquiry, and so does the first firm that receives it. Any other firm sees only your project details until it unlocks your enquiry. Firms that do not have access never receive your contact details.</li>
       <li>To keep a record of whether and when you agreed to sharing. You can withdraw that at any time, and we will stop any sharing that has not happened yet.</li>
       <li>If you tick the WhatsApp reply option, firms with access to your enquiry can use WhatsApp to reply about that project. The option is separate from consent to share your enquiry with additional firms.</li>
       <li>To run accounts, send service emails such as password resets and review invitations, and keep the site secure.</li>
@@ -81,7 +81,7 @@ const PAGES = {
     <p>Firms may pay us for a plan or to unlock an enquiry that reached them in the ways above. Apart from that, we do not sell your personal data.</p>
     <h2>Who we share it with</h2>
     <ul>
-      <li><strong>Firms that receive your enquiry and have access to it</strong>, as explained above. This includes Carpenters.</li>
+      <li><strong>Firms that receive your enquiry and have access to it</strong>, as explained above. This includes the first firm that receives your enquiry.</li>
       <li><strong>Service providers</strong> that host the site and send email on our behalf, and Google if analytics is switched on.</li>
       <li>Authorities, where the law requires it.</li>
     </ul>
@@ -107,7 +107,7 @@ const PAGES = {
     <h2>Firm listings and credentials</h2>
     <p>Firms are responsible for the accuracy of their profiles, credentials, photos and project details, and must have the right to publish the photos they upload. Credentials are declared by the firm unless the profile shows a verification mark and date from our team. We may remove or correct a listing, review or photo that is inaccurate, misleading or infringing.</p>
     <h2>Plans, trials and enquiries (firms)</h2>
-    <p>Listing is free. We check each new firm before it is listed. For an initial period after you are listed (currently three months) you can see the full contact details of homeowners whose enquiries reach you. Layered and Carpenters 匠 have the same owner, and Carpenters receives general interior design enquiries first. After that, a homeowner's name, phone number and email are hidden until you take a plan or unlock an individual enquiry; plans and charges are agreed with you in advance and in writing. We may change a firm's access if these terms are broken. Enquiries you have already received keep their details. You may ask us to remove your profile at any time.</p>
+    <p>Listing is free. We check each new firm before it is listed. For an initial period after you are listed (currently three months) you can see the full contact details of homeowners whose enquiries reach you. General interior design enquiries go to one listed firm first. After that, a homeowner's name, phone number and email are hidden until you take a plan or unlock an individual enquiry; plans and charges are agreed with you in advance and in writing. We may change a firm's access if these terms are broken. Enquiries you have already received keep their details. You may ask us to remove your profile at any time.</p>
     <h2>Homeowners</h2>
     <p>Enquiries must be genuine and accurate. Do not use the site to send spam or to harass firms. Do your own checks on any firm before you pay a deposit.</p>
     <h2>Reviews</h2>

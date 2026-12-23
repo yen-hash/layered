@@ -9,7 +9,7 @@ export const PROPERTY_PAGES = {
     h1: 'HDB interior designers in Singapore',
     description: 'Compare HDB interior designers and renovation firms in Singapore for BTO and resale flats. See portfolios, HDB licence and CaseTrust badges, and send an enquiry.',
     intro: `<p>An HDB flat is the most common home to renovate in Singapore, and the best HDB interior designers know how to make a compact space feel bigger: built-in storage that fits awkward corners, layouts that open up the living and dining areas, and finishes that suit a flat's natural light. They also know the HDB renovation process, including permits and approved working hours.</p>
-<p>Use this page to compare HDB interior design firms and renovation contractors on Layered, then send an enquiry about your BTO or resale flat. General enquiries go to Carpenters, who share an owner with Layered, first.</p>`,
+<p>Use this page to compare HDB interior design firms and renovation contractors on Layered, then send an enquiry about your BTO or resale flat. General enquiries are routed to a listed firm first.</p>`,
     costTitle: 'What does an HDB renovation cost?',
     cost: `<p>In 2026, standard-specification renovations are typically quoted around <strong>$40,000–$55,000 for a 4-room BTO</strong> and <strong>$55,000–$75,000 for a 4-room resale</strong>, with 5-room flats higher. Resale flats cost more because of extra hacking, rewiring and fixture replacement. See the full breakdown in our <a href="/guides/hdb-renovation-cost-singapore">HDB renovation cost guide</a>.</p>`,
     lookFor: [

@@ -84,7 +84,7 @@ function chipGroup(name, options, checkedList = []) {
 }
 
 // Shown wherever it matters, and kept in one place so the pages cannot drift apart.
-export const OWNER_NOTE = 'Layered and Carpenters 匠 have the same owner.';
+export const OWNER_NOTE = '';
 const ACCESS_NOTE = 'A firm on a plan or trial sees your phone number and email when it receives your enquiry. Other firms see them only once they unlock it.';
 const PRIVACY_LINK = 'See our <a href="/privacy">privacy policy</a>.';
 export const CONTACT_NOTE = `${ACCESS_NOTE} If no firm has had access, we delete your contact details after 90 days. ${PRIVACY_LINK}`;
@@ -102,7 +102,7 @@ export function leadFormHtml(prefill = {}, toBusiness = null) {
   return `
   <div class="lead-form-section" id="get-recommendations">
     <h2>${toBusiness ? `Send an enquiry to ${esc(toBusiness.company_name)}` : 'Tell us about your renovation'}</h2>
-    <p class="section-sub">${toBusiness ? 'Tell them about your project. Your enquiry goes to this firm only.' : 'Tell us about your project. Carpenters replies first, and you choose whether other firms may see it.'}</p>
+    <p class="section-sub">${toBusiness ? 'Tell them about your project. Your enquiry goes to this firm only.' : 'Tell us about your project. You choose whether other firms may see it.'}</p>
     <form class="panel wide" method="post" action="/leads">
       ${antiSpamFields()}
       <input type="hidden" name="category" value="interior-design">
@@ -143,9 +143,9 @@ export function leadFormHtml(prefill = {}, toBusiness = null) {
         <textarea id="lf-message" name="message" placeholder="e.g. 4-room HDB resale, looking to renovate kitchen and living room, hoping to start in 2 months">${esc(prefill.message || '')}</textarea>
       </div>
       ${whatsappReplyField('lf-whatsapp')}
-      ${toBusiness ? `<p class="muted small">${toBusiness.house_firm ? `${OWNER_NOTE} ` : ''}${CONTACT_NOTE}</p>` : `<p class="small"><strong>${OWNER_NOTE}</strong> Your enquiry and contact details go to Carpenters first.</p>
-      <div class="field checkbox-row"><input type="checkbox" name="share_ok" id="lf-share" value="1"><label for="lf-share" style="margin:0;">If needed, also share my project and contact details with up to 2 other firms. This happens after 24 hours, or sooner if Carpenters cannot take it.</label></div>
-      <p class="muted small">Leave it unticked and only Carpenters receives your enquiry. If you tick it: ${ACCESS_NOTE} You can ask us to stop before it is shared. ${PRIVACY_LINK}</p>`}
+      ${toBusiness ? `<p class="muted small">${toBusiness.house_firm && OWNER_NOTE ? `${OWNER_NOTE} ` : ''}${CONTACT_NOTE}</p>` : `<p class="small">Your enquiry and contact details go to the first firm that receives it.</p>
+      <div class="field checkbox-row"><input type="checkbox" name="share_ok" id="lf-share" value="1"><label for="lf-share" style="margin:0;">If needed, also share my project and contact details with up to 2 other firms. This happens after 24 hours, or sooner if the first firm cannot take it.</label></div>
+      <p class="muted small">Leave it unticked and only the first firm receives your enquiry. If you tick it: ${ACCESS_NOTE} You can ask us to stop before it is shared. ${PRIVACY_LINK}</p>`}
       <button class="btn btn-block" type="submit">Send my enquiry</button>
     </form>
   </div>`;
@@ -227,7 +227,7 @@ export async function homeRoute(req, res, ctx) {
     <div class="ev-bar"><h2>Homes you can ask about</h2>
       <div class="ev-rooms" role="group" aria-label="Show rooms"><button type="button" data-show="" aria-pressed="true">All homes</button>${ROOMS.map(([k, t]) => `<button type="button" data-show="${k}" aria-pressed="false">${t}</button>`).join('')}</div></div>
     <div class="ev-wall">${mixed.slice(0, 41).map((h) => tile(h, '(max-width: 720px) 50vw, 33vw')).join('')}</div>
-    <p class="ev-note">Homes by Carpenters. ${OWNER_NOTE} Tap a home to ask about it.</p>
+    <p class="ev-note">Homes by listed firms. Tap a home to ask about it.</p>
   </section>
   <script>(function(){var w=document.querySelector('.ev-wall'),bs=document.querySelectorAll('.ev-rooms button');bs.forEach(function(b){b.addEventListener('click',function(){var r=b.dataset.show;bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});w.classList.toggle('filtered',!!r);w.querySelectorAll('a').forEach(function(a){a.hidden=!!r&&a.dataset.room!==r})})})})();</script>
   ${budgetLanding ? '' : enquiry}
@@ -420,7 +420,7 @@ export async function designerProfileRoute(req, res, ctx, slug) {
     <div class="grid grid-2 profile-grid">
       <div>
         ${credentialsPanel(b)}
-        ${b.house_firm ? `<p class="muted small">${esc(OWNER_NOTE)}</p>` : ''}
+        ${b.house_firm && OWNER_NOTE ? `<p class="muted small">${esc(OWNER_NOTE)}</p>` : ''}
         <h2>About ${esc(b.company_name)}</h2>
         <p>${esc(b.bio) || '<span class="muted">This business hasn\'t added a bio yet.</span>'}</p>
         <h2>Projects (${projects.length})</h2>
@@ -535,7 +535,7 @@ export async function submitLeadRoute(req, res, ctx, fields) {
   const noun = category === 'landed' ? 'professional' : 'firm';
   const msg = general
     ? (sentToHouse
-      ? `Thanks ${name}! Your enquiry has gone to Carpenters, who reply first. ${shareOk ? 'If needed, we may then share it with up to 2 other firms, as you agreed.' : 'It will not be shared with other firms.'}`
+      ? `Thanks ${name}! Your enquiry has been received and the first firm will reply. ${shareOk ? 'If needed, we may then share it with up to 2 other firms, as you agreed.' : 'It will not be shared with other firms.'}`
       : `Thanks ${name}! We've received your request and will pass it on soon.`)
     : matches.length
     ? (direct
