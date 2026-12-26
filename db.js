@@ -182,6 +182,7 @@ for (const [col, ddl] of [['spam', 'INTEGER NOT NULL DEFAULT 0'], ['spam_why', "
 }
 
 if (!businessCols.includes('google_reviews_url')) db.exec("ALTER TABLE businesses ADD COLUMN google_reviews_url TEXT DEFAULT ''");
+if (!businessCols.includes('website_url')) db.exec("ALTER TABLE businesses ADD COLUMN website_url TEXT DEFAULT ''");
 
 export const PROPERTY_TYPES = ['HDB', 'Condo', 'Landed', 'Commercial'];
 export const STYLES = ['Minimalist', 'Scandinavian', 'Industrial', 'Modern', 'Contemporary', 'Classic'];

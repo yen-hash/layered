@@ -19,6 +19,7 @@ const CARPENTERS_PASSWORD_HASH = process.env.CARPENTERS_PASSWORD_HASH || '';
 
 // The original Carpenters logo export was blank; point existing databases at the replacement.
 db.prepare("UPDATE businesses SET logo_url = '/uploads/carpenters/logo.png' WHERE logo_url = '/uploads/carpenters/logo.webp'").run();
+db.prepare("UPDATE businesses SET website_url = 'https://carpenters.com.sg/' WHERE slug = 'carpenters' AND (website_url IS NULL OR website_url = '')").run();
 
 const existing = db.prepare('SELECT COUNT(*) c FROM businesses').get().c;
 
@@ -30,6 +31,7 @@ const sample = [
     bio: 'Carpenters blends generations of carpentry knowledge with a contemporary design practice — we have renovated over 3,500 homes since the 1950s, working out of our own in-house carpentry facility. We take on HDB, condo, landed and commercial projects, with a focus on bespoke joinery, Japandi and minimalist-industrial interiors, and considered detailing from concept through completion.',
     passwordHash: CARPENTERS_PASSWORD_HASH,
     logoUrl: '/uploads/carpenters/logo.png',
+    websiteUrl: 'https://carpenters.com.sg/',
     projects: [
       { title: 'Tampines North Drive HDB', property_type: 'HDB', style: 'Contemporary', description: 'Full renovation with custom joinery and a warm, minimal palette.', cover_image: '/uploads/carpenters/project1.webp' },
       { title: 'Plantation Crescent Condo', property_type: 'Condo', style: 'Minimalist', description: 'Open-plan living with bespoke storage and a soft, neutral finish.', cover_image: '/uploads/carpenters/project2.webp' },
@@ -82,8 +84,8 @@ const sample = [
   },
 ];
 
-const insertBusiness = db.prepare(`INSERT INTO businesses (slug, company_name, email, password_hash, phone, contact_name, property_types, styles, service_areas, bio, logo_url, featured, notify_phone, house_firm)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+const insertBusiness = db.prepare(`INSERT INTO businesses (slug, company_name, email, password_hash, phone, contact_name, property_types, styles, service_areas, bio, logo_url, featured, notify_phone, house_firm, website_url)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
 const insertProject = db.prepare(`INSERT INTO projects (business_id, title, property_type, style, description, cover_image) VALUES (?, ?, ?, ?, ?, ?)`);
 
 function seedFirm(s) {
@@ -91,7 +93,7 @@ function seedFirm(s) {
   const passwordHash = s.passwordHash || hashPassword(DEMO_PASSWORD);
   const info = insertBusiness.run(
     slug, s.company_name, s.email, passwordHash, s.phone, s.contact_name,
-    s.property_types, s.styles, s.service_areas, s.bio, s.logoUrl || '', s.featured ? 1 : 0, s.phone, s.real ? 1 : 0
+    s.property_types, s.styles, s.service_areas, s.bio, s.logoUrl || '', s.featured ? 1 : 0, s.phone, s.real ? 1 : 0, s.websiteUrl || ''
   );
   for (const p of s.projects) {
     insertProject.run(info.lastInsertRowid, p.title, p.property_type, p.style, p.description, p.cover_image || null);
