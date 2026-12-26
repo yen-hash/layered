@@ -6,6 +6,7 @@ import { deliverLead, routeDesignLead, sqlTime } from '../lib/leadRouting.js';
 import { spamCheck } from '../lib/spam.js';
 import { singaporeWhatsAppNumber } from '../lib/whatsapp.js';
 import { credentialBadges, credentialsPanel } from '../lib/credentials.js';
+import { normaliseWebsiteUrl, websiteLinkHtml } from '../lib/websiteLink.js';
 import { abs, breadcrumbSchema, organizationSchema, websiteSchema } from '../lib/seo.js';
 import { breadcrumbNav } from '../lib/components.js';
 import { photoList } from './dashboard.js';
@@ -382,12 +383,14 @@ export async function designerProfileRoute(req, res, ctx, slug) {
   const caption = (p) => [p.title, p.photo_credit].filter(Boolean).join(' · ');
   const projectAlt = (p) => [p.title, [p.property_type, p.style].filter(Boolean).join(' '), 'interior design by', b.company_name, 'Singapore'].filter(Boolean).join(' – ').replace(/ – interior design by – /, ' – interior design by ');
 
+  const safeWebsite = normaliseWebsiteUrl(b.website_url).value;
   const localBusiness = {
     '@context': 'https://schema.org',
     '@type': 'HomeAndConstructionBusiness',
     '@id': abs(site, path) + '#business',
     name: b.company_name,
     url: abs(site, path),
+    ...(safeWebsite ? { sameAs: [safeWebsite] } : {}),
     description,
     areaServed: { '@type': 'Country', name: 'Singapore' },
     address: { '@type': 'PostalAddress', addressCountry: 'SG' },
@@ -410,7 +413,7 @@ export async function designerProfileRoute(req, res, ctx, slug) {
         <h1>${esc(b.company_name)}</h1>
         <p class="muted" style="margin:0 0 8px;">${isDesigner ? 'Interior design &amp; renovation' : esc(cat.name)} · ${esc(b.service_areas || 'Singapore')}</p>
         ${credentialBadges(b)}
-        <p><button type="button" class="btn btn-outline btn-sm" data-save="${esc(b.slug)}" aria-pressed="false">Save to shortlist</button></p>
+        <p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;"><button type="button" class="btn btn-outline btn-sm" data-save="${esc(b.slug)}" aria-pressed="false">Save to shortlist</button>${websiteLinkHtml(b)}</p>
         <div class="tag-row">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
       </div>
     </div>

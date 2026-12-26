@@ -11,6 +11,7 @@ import { releaseLead, sharingState } from '../lib/leadRouting.js';
 import { visibleLead, trialEnd } from '../lib/leadAccess.js';
 import { enquiryWhatsAppLink } from '../lib/whatsapp.js';
 import { normaliseGoogleReviewsUrl } from '../lib/googleLink.js';
+import { normaliseWebsiteUrl } from '../lib/websiteLink.js';
 import { CASETRUST_OPTIONS, normaliseCaseTrust, normaliseHdbLicence } from '../lib/credentials.js';
 
 export function dashLayout(active, inner, ctx) {
@@ -112,6 +113,9 @@ export async function profilePage(req, res, ctx) {
           </select>
         </div>
       </div>
+      <h3>Official website</h3>
+      <div class="field"><label>Website address <span class="muted small">(optional)</span></label><input type="url" name="website_url" value="${esc(b.website_url || '')}" maxlength="300" placeholder="https://example.com.sg">
+        <p class="muted small">Shown as a "Visit website" button on your public profile once your firm is approved.</p></div>
       <h3>Google reviews</h3>
       <div class="field"><label>Link to your Google reviews <span class="muted small">(optional)</span></label><input type="url" name="google_reviews_url" value="${esc(b.google_reviews_url || '')}" maxlength="500" placeholder="https://maps.app.goo.gl/...">
         <p class="muted small">Open your business on Google Maps, press Share, then Copy link. Your profile will show a "Read our reviews on Google" button that opens it. Layered does not copy or check Google reviews.</p></div>
@@ -138,19 +142,25 @@ export async function profileSubmit(req, res, ctx, fields, files = {}) {
     res.end();
     return;
   }
+  const webLink = normaliseWebsiteUrl(fields.website_url);
+  if (webLink.error) {
+    res.writeHead(302, { Location: '/dashboard/profile?err=' + encodeURIComponent(webLink.error) });
+    res.end();
+    return;
+  }
   const propertyTypes = Array.isArray(fields.property_types) ? fields.property_types : (fields.property_types ? [fields.property_types] : []);
   const styles = Array.isArray(fields.styles) ? fields.styles : (fields.styles ? [fields.styles] : []);
   const logoFile = files.logo_file && files.logo_file[0];
   const typedUrl = String(fields.logo_url || '').trim();
   const logoUrl = logoFile ? logoFile.publicPath : (/^https?:\/\/\S+$/i.test(typedUrl) || typedUrl.startsWith('/uploads/') ? typedUrl : '');
   const oldLogo = ctx.business.logo_url;
-  db.prepare(`UPDATE businesses SET company_name=?, contact_name=?, phone=?, service_areas=?, logo_url=?, bio=?, property_types=?, styles=?, notify_email=?, notify_sms=?, notify_phone=?, hdb_licence_no=?, casetrust=?, category=?, google_reviews_url=? WHERE id=?`)
+  db.prepare(`UPDATE businesses SET company_name=?, contact_name=?, phone=?, service_areas=?, logo_url=?, bio=?, property_types=?, styles=?, notify_email=?, notify_sms=?, notify_phone=?, hdb_licence_no=?, casetrust=?, category=?, google_reviews_url=?, website_url=? WHERE id=?`)
     .run(
       fields.company_name || ctx.business.company_name,
       fields.contact_name || '', fields.phone || '', fields.service_areas || '', logoUrl, fields.bio || '',
       propertyTypes.join(','), styles.join(','),
       fields.notify_email ? 1 : 0, fields.notify_sms ? 1 : 0, fields.notify_phone || '',
-      hdb.value, normaliseCaseTrust(fields.casetrust), validCategory(fields.category), gLink.value,
+      hdb.value, normaliseCaseTrust(fields.casetrust), validCategory(fields.category), gLink.value, webLink.value,
       ctx.business.id
     );
   if (logoFile && oldLogo !== logoUrl) removeUploads([oldLogo]);
